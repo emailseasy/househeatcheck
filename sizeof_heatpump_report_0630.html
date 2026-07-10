@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat Pump Sizing — Plain-Language Summary</title>
+<style>
+  :root{
+    --ink:#15293b; --muted:#5b6b7a; --line:#d9e2ec;
+    --blue:#2b6fb3; --blue-d:#1f4e79; --demand:#e2683c;
+    --green:#1f8a4c; --green-bg:#e9f7ef; --amber:#b9842b; --amber-bg:#fdf6e7;
+    --red:#c0392b; --red-bg:#fbecea; --card:#ffffff; --bg:#eef3f8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;line-height:1.55;font-size:16px;}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 22px 60px;}
+  header{background:linear-gradient(135deg,#1f4e79,#2b6fb3);color:#fff;border-radius:16px;
+    padding:26px 30px;box-shadow:0 6px 22px rgba(31,78,121,.25);}
+  header .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;opacity:.85;margin-bottom:6px;}
+  header h1{margin:0 0 6px;font-size:27px;line-height:1.2;}
+  header .loc{font-size:14.5px;opacity:.9;}
+  .answer{margin-top:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    border-radius:12px;padding:16px 18px;font-size:18px;}
+  .answer b{color:#fff;}
+  .answer .big{font-size:22px;font-weight:800;display:block;margin-top:2px;}
+
+  h2{font-size:20px;margin:34px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--line);}
+  h2 .n{display:inline-block;width:27px;height:27px;line-height:27px;text-align:center;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:15px;margin-right:9px;vertical-align:2px;}
+  p{margin:9px 0;}
+  .lead{font-size:16.5px;color:#2c3e50;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;
+    box-shadow:0 2px 8px rgba(20,41,59,.05);}
+  .card .lbl{font-size:13px;color:var(--muted);margin-bottom:4px;}
+  .card .val{font-size:26px;font-weight:800;color:var(--blue-d);line-height:1.1;}
+  .card .unit{font-size:14px;font-weight:600;color:var(--muted);}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-top:5px;}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+    box-shadow:0 2px 10px rgba(20,41,59,.05);margin:14px 0;}
+  .chartwrap{overflow-x:auto;}
+  svg{display:block;margin:4px auto;max-width:100%;height:auto;}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:14px;margin-top:6px;}
+  .legend span{display:inline-flex;align-items:center;gap:7px;}
+  .sw{width:22px;height:4px;border-radius:2px;display:inline-block;}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;background:var(--card);
+    border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(20,41,59,.05);}
+  th,td{border-bottom:1px solid var(--line);padding:11px 13px;text-align:center;}
+  th{background:#eaf1f8;font-weight:700;color:var(--blue-d);}
+  td.l,th.l{text-align:left;}
+  tr.rec td{background:var(--green-bg);}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;}
+  .tag.rec{background:var(--green);color:#fff;}
+  .tag.alt{background:var(--amber);color:#fff;}
+  .tag.no{background:var(--red);color:#fff;}
+  .ok{color:var(--green);font-weight:700;} .no{color:var(--red);font-weight:700;}
+
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px;}
+  .why .item{background:#f6fafd;border:1px solid var(--line);border-left:4px solid var(--blue);
+    border-radius:10px;padding:13px 15px;}
+  .why .item h4{margin:0 0 5px;font-size:15px;color:var(--blue-d);}
+  .why .item p{margin:0;font-size:14px;color:#3a4b5a;}
+
+  .callout{border-radius:12px;padding:15px 18px;margin:16px 0;font-size:15px;}
+  .callout.amber{background:var(--amber-bg);border:1px solid #ecd4a0;}
+  .callout.green{background:var(--green-bg);border:1px solid #b9e6c9;}
+  .callout b{color:var(--ink);}
+  .foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:34px;padding-top:14px;}
+  .pill{display:inline-block;background:#eaf1f8;border:1px solid var(--line);border-radius:20px;
+    padding:3px 11px;font-size:13px;margin:3px 4px 0 0;color:var(--blue-d);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Heat Pump Sizing · Plain-Language Summary</div>
+  <h1>How big a heat pump does this house need?</h1>
+  <div class="loc"> Gatineau QC · ~3,000 ft² · currently a 20 kW electric furnace<br>
+  Measured from <b>5,832 hours</b> of real Hydro-Québec data over <b>two winters</b> (down to −27 °C)</div>
+  <div class="answer">
+    The recommended answer is a
+    <span class="big">3-ton cold-climate heat pump + electric backup</span>
+    (your existing furnace can <b>be</b> the backup). A 4-ton is a reasonable step-up; a 5-ton is oversized.
+  </div>
+</header>
+
+<h2><span class="n">1</span>The key numbers</h2>
+<p class="lead">Because the current heating is electric (efficiency ≈ 1), every kWh the meter recorded
+is a <b>direct measurement of heat the house needed</b> — no guessing from square footage.</p>
+<div class="cards">
+  <div class="card">
+    <div class="lbl">Heat needed on the coldest design day</div>
+    <div class="val">≈ 11 <span class="unit">kW</span></div>
+    <div class="sub">≈ 37,500 BTU/h at −25 °C (≈ 11.5 kW at −27 °C)</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Design outdoor temperature</div>
+    <div class="val">−25<span class="unit"> to −27 °C</span></div>
+    <div class="sub">Both winters actually reached −27 °C</div>
+  </div>
+  <div class="card">
+    <div class="lbl">House heat-loss rate</div>
+    <div class="val">~0.22 <span class="unit">kW/°C</span></div>
+    <div class="sub">~12–13 BTU/h·ft² — <b>moderate</b>, not "high heat loss"</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Plan backup to cover</div>
+    <div class="val">~11–12 <span class="unit">kW</span></div>
+    <div class="sub">Existing 20 kW furnace already does this</div>
+  </div>
+</div>
+
+<h2><span class="n">2</span>Why the heat pump can be smaller than the load</h2>
+<p class="lead">A heat pump makes <b>less</b> heat as it gets colder — exactly when you need the most.
+So instead of buying a giant unit for the few coldest hours, you size it for the <b>bulk</b> of the
+winter and let cheap electric backup fill the small gap on the rare deep-cold days.</p>
+
+<div class="panel">
+<div class="chartwrap">
+<svg viewBox="0 0 760 400" role="img" aria-label="Heat demand vs heat pump capacity by outdoor temperature">
+  <!-- grid + axes -->
+  <g stroke="#e6edf4" stroke-width="1">
+    <line x1="70" y1="75"  x2="720" y2="75"/>
+    <line x1="70" y1="121.7" x2="720" y2="121.7"/>
+    <line x1="70" y1="168.3" x2="720" y2="168.3"/>
+    <line x1="70" y1="215"  x2="720" y2="215"/>
+    <line x1="70" y1="261.7" x2="720" y2="261.7"/>
+    <line x1="70" y1="308.3" x2="720" y2="308.3"/>
+  </g>
+  <line x1="70" y1="40" x2="70" y2="355" stroke="#9fb3c6" stroke-width="1.5"/>
+  <line x1="70" y1="355" x2="720" y2="355" stroke="#9fb3c6" stroke-width="1.5"/>
+  <!-- y labels -->
+  <g fill="#5b6b7a" font-size="12" text-anchor="end">
+    <text x="62" y="359">0</text><text x="62" y="312.6">2</text><text x="62" y="265.9">4</text>
+    <text x="62" y="219.2">6</text><text x="62" y="172.5">8</text><text x="62" y="125.9">10</text>
+    <text x="62" y="79.2">12</text>
+  </g>
+  <text x="20" y="200" fill="#5b6b7a" font-size="13" transform="rotate(-90 20 200)" text-anchor="middle">Heat power (kW)</text>
+  <!-- x labels -->
+  <g fill="#5b6b7a" font-size="12" text-anchor="middle">
+    <text x="720" y="372">+10</text><text x="557.5" y="372">0</text><text x="395" y="372">−10</text>
+    <text x="313.8" y="372">−15</text><text x="232.5" y="372">−20</text><text x="151.2" y="372">−25</text>
+    <text x="70" y="372">−30 °C</text>
+  </g>
+  <text x="395" y="392" fill="#5b6b7a" font-size="13" text-anchor="middle">Outdoor temperature  (colder →)</text>
+
+  <!-- backup-needed shaded gap for the 3-ton (load above HP3, left of balance point) -->
+  <polygon points="299.1,152.1 297.5,151.6 281.2,146.4 265.0,141.1 248.8,135.9 232.5,130.7 216.2,125.5 200.0,120.3 183.8,115.0 167.5,109.8 151.2,104.6 135.0,99.4 118.8,94.1 102.5,88.9 86.2,83.7 70.0,78.5 70.0,231.9 86.2,227.0 102.5,222.1 118.8,217.1 135.0,212.2 151.2,207.3 167.5,201.4 183.8,195.5 200.0,189.6 216.2,183.7 232.5,177.7 248.8,171.3 265.0,164.9 281.2,158.5 297.5,152.1"
+     fill="#e2683c" fill-opacity="0.14"/>
+  <text x="150" y="135" fill="#c0532a" font-size="12.5" text-anchor="middle" font-weight="700">backup fills</text>
+  <text x="150" y="151" fill="#c0532a" font-size="12.5" text-anchor="middle" font-weight="700">this gap</text>
+
+  <!-- design temp line -->
+  <line x1="151.2" y1="40" x2="151.2" y2="355" stroke="#7a8a99" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="151.2" y="52" fill="#5b6b7a" font-size="11.5" text-anchor="middle">design −25 °C</text>
+
+  <!-- HP4 capacity -->
+  <polyline fill="none" stroke="#1f8a4c" stroke-width="2.4" stroke-dasharray="7 5"
+    points="720.0,26.7 703.8,26.7 687.5,26.2 671.2,24.2 655.0,22.2 638.8,20.2 622.5,18.2 606.2,16.3 590.0,14.3 573.8,12.3 557.5,10.3 541.2,12.3 525.0,14.3 508.8,16.3 492.5,18.2 476.2,20.2 460.0,22.2 443.7,24.2 427.5,26.2 411.2,31.9 395.0,39.2 378.8,46.6 362.5,53.9 346.2,61.3 330.0,68.6 313.8,76.0 297.5,84.5 281.2,93.1 265.0,101.6 248.8,110.1 232.5,118.7 216.2,126.5 200.0,134.4 183.8,142.3 167.5,150.2 151.2,158.0 135.0,164.6 118.8,171.2 102.5,177.7 86.2,184.3 70.0,190.9"/>
+  <!-- HP3 capacity -->
+  <polyline fill="none" stroke="#2b6fb3" stroke-width="2.8"
+    points="720.0,108.8 703.8,108.8 687.5,108.4 671.2,106.9 655.0,105.4 638.8,103.9 622.5,102.4 606.2,100.9 590.0,99.5 573.8,98.0 557.5,96.5 541.2,98.0 525.0,99.5 508.8,100.9 492.5,102.4 476.2,103.9 460.0,105.4 443.7,106.9 427.5,108.4 411.2,112.7 395.0,118.2 378.8,123.7 362.5,129.2 346.2,134.7 330.0,140.2 313.8,145.7 297.5,152.1 281.2,158.5 265.0,164.9 248.8,171.3 232.5,177.7 216.2,183.7 200.0,189.6 183.8,195.5 167.5,201.4 151.2,207.3 135.0,212.2 118.8,217.1 102.5,222.1 86.2,227.0 70.0,231.9"/>
+  <!-- LOAD line -->
+  <polyline fill="none" stroke="#e2683c" stroke-width="3"
+    points="720.0,287.4 557.5,235.1 395.0,182.9 313.8,156.8 232.5,130.7 151.2,104.6 118.8,94.1 70.0,78.5"/>
+
+  <!-- balance points -->
+  <circle cx="299.1" cy="152.1" r="5" fill="#2b6fb3" stroke="#fff" stroke-width="1.5"/>
+  <text x="305" y="150" fill="#1f4e79" font-size="11.5" font-weight="700">3-ton balance ≈ −16 °C</text>
+  <circle cx="217.9" cy="126.0" r="5" fill="#1f8a4c" stroke="#fff" stroke-width="1.5"/>
+  <text x="224" y="116" fill="#1f8a4c" font-size="11.5" font-weight="700">4-ton balance ≈ −21 °C</text>
+
+  <!-- design load marker -->
+  <circle cx="151.2" cy="104.6" r="4.5" fill="#e2683c" stroke="#fff" stroke-width="1.5"/>
+  <text x="158" y="98" fill="#c0532a" font-size="11.5" font-weight="700">≈ 11 kW</text>
+</svg>
+</div>
+<div class="legend">
+  <span><span class="sw" style="background:#e2683c"></span> Heat the house needs</span>
+  <span><span class="sw" style="background:#2b6fb3"></span> 3-ton heat-pump output</span>
+  <span><span class="sw" style="background:#1f8a4c;height:0;border-top:3px dashed #1f8a4c"></span> 4-ton heat-pump output</span>
+</div>
+<p style="font-size:14px;color:var(--muted);margin:10px 2px 0;">
+Where the blue line is <b>above</b> the orange line, the 3-ton heat pump covers the whole house on its own.
+To the left of the dot (≈ −16 °C and colder), the house needs a little help — the shaded sliver — which the
+electric backup supplies. That deep-cold zone is only about <b>8 hours per winter at −25 °C or below</b>.</p>
+</div>
+
+<h2><span class="n">3</span>The size options, side by side</h2>
+<table>
+  <tr><th class="l">Heat pump</th><th>Heat pump carries…<br><span style="font-weight:400;font-size:12px">(share of winter heat)</span></th><th>Backup runs…<br><span style="font-weight:400;font-size:12px">(coldest hours)</span></th><th>Cost / fit</th><th>Verdict</th></tr>
+  <tr class="rec">
+    <td class="l"><b>3-ton</b> cold-climate</td><td><b>~89%</b></td><td>~13% of hours</td>
+    <td>Lowest cost · fits existing ducts</td><td><span class="tag rec">RECOMMENDED</span></td></tr>
+  <tr>
+    <td class="l"><b>4-ton</b> cold-climate</td><td>~96%</td><td>~4–5% of hours</td>
+    <td>Higher cost · more cold coverage</td><td><span class="tag alt">GOOD STEP-UP</span></td></tr>
+  <tr>
+    <td class="l"><b>5-ton</b></td><td>~98%</td><td>~2% of hours</td>
+    <td>Oversized · short-cycles in mild weather</td><td><span class="tag no">AVOID</span></td></tr>
+</table>
+<p style="font-size:14.5px;color:#3a4b5a;">Going from 3-ton to 5-ton nearly <b>doubles</b> the equipment to capture only <b>~9% more</b>
+of the winter's heat — a poor trade for this house, where most hours are mild and a big unit would
+turn on and off too often (hurting comfort and efficiency).</p>
+
+<h2><span class="n">4</span>What we double-checked (so you can trust it)</h2>
+<div class="why">
+  <div class="item"><h4>✔ Two winters agree</h4>
+    <p>The measured heat loss matched within 3% across two independent winters — the result is stable, not a fluke.</p></div>
+  <div class="item"><h4>✔ It's really heating</h4>
+    <p>Consumption rises steadily as it gets colder, and warm-night use is near zero — no hidden EV/water-heater load inflating the numbers.</p></div>
+  <div class="item"><h4>✔ Peaks aren't real "demand"</h4>
+    <p>The scary 23 kWh spikes are the old furnace catching up after thermostat setbacks — short bursts, not a sustained need.</p></div>
+  <div class="item"><h4>✔ Furnace isn't maxed out</h4>
+    <p>Even at −27 °C the system still idles between cycles, proving the house's true need is ~11 kW, not the furnace's 20 kW.</p></div>
+  <div class="item"><h4>✔ Bad data removed</h4>
+    <p>A 6-hour meter outage and a few "reset" readings were identified and excluded so they couldn't distort the result.</p></div>
+  <div class="item"><h4>✔ Tested at the design cold</h4>
+    <p>The house actually saw −27 °C, so the coldest-day load is measured — not extrapolated into the unknown.</p></div>
+</div>
+
+<h2><span class="n">5</span>Will your existing ducts handle the 3-ton?</h2>
+<p class="lead"><b>Yes — no re-ducting of the main trunks is needed.</b> Measured at four points, the duct
+system carries a 3-ton's airflow (~1,200 CFM) at safe speeds: generous at the equipment, and only at the
+upper-acceptable limit in the single narrowest trunk.</p>
+
+<table>
+  <tr><th class="l">Duct section (measured)</th><th>Size</th><th>Open area</th><th>Air speed @ 3-ton</th><th>Rating</th></tr>
+  <tr><td class="l">Supply plenum — on top of blower</td><td>56×28 cm · 22×11″</td><td>1.69 ft²</td><td>711 FPM</td><td class="ok">✔ ideal</td></tr>
+  <tr><td class="l"><b>Supply trunk</b> — downstream <span style="color:#b9842b;font-size:12px">(narrowest point)</span></td><td>20×46 cm · 8×18″</td><td>0.99 ft²</td><td><b>1,210 FPM</b></td><td class="ok">✔ at limit, OK</td></tr>
+  <tr><td class="l">Return trunk — downstream</td><td>20×53.5 cm · 8×21″</td><td>1.15 ft²</td><td>1,040 FPM</td><td class="ok">✔ OK</td></tr>
+  <tr><td class="l">Return plenum — near coil / AC</td><td>46×61 cm · 18×24″</td><td>3.02 ft²</td><td>397 FPM</td><td class="ok">✔ very generous</td></tr>
+</table>
+<p style="font-size:12.5px;color:#5b6b7a;margin-top:-4px;">Good residential speeds: supply 700–900 FPM, return 500–700 FPM; trunks acceptable to ~1,200 FPM.
+Airflow taken as 1,200 CFM (400 CFM per ton). Speeds fall to ~800/460 FPM the rest of the time, since an inverter mostly runs part-throttle.</p>
+
+<div class="why">
+  <div class="item"><h4>✔ Your ducts already move more air</h4>
+    <p>These same trunks feed today's 20 kW furnace and the old ~3.5-ton AC (~1,400–1,600 CFM). A 3-ton needs ~1,200 CFM — <b>less</b> than they carry right now.</p></div>
+  <div class="item"><h4>✔ Bare metal — full area is real</h4>
+    <p>The photo confirms bare galvanized steel with no internal liner, so the measured dimensions are the true open area — no hidden 2″-per-side penalty.</p></div>
+  <div class="item"><h4>✔ Roomy where it counts</h4>
+    <p>Both plenums sit in or below the ideal speed band (supply 711, return 397 FPM) — right at the blower, where low resistance matters most.</p></div>
+  <div class="item"><h4>✔ The geometry itself says 3-ton</h4>
+    <p>The narrowest trunk is already ~1,210 FPM for a 3-ton. A 4–5-ton would drive it to 1,600–2,000 FPM — too fast. The ducts argue <b>against</b> oversizing.</p></div>
+</div>
+
+<div class="callout amber">
+  <b>⚠ Two things to confirm before you buy:</b>
+  <b>(1) Low-temp capacity —</b> ask for the chosen model's <b>NEEP / manufacturer heating output at −25 °C</b>
+  (~6–7 kW / 20,000–24,000 BTU/h for a 3-ton); this pins down when the backup kicks in.
+  <b>(2) Airflow —</b> the ducts are amply sized, but the <b>coil and filter</b> (the foil-wrapped cabinet in the photo,
+  plus the return filter) are the biggest restrictions and a tape measure can't judge them. Have the installer log
+  <b>Total External Static Pressure</b> on the finished system (target ≤ 0.5″, up to ~0.7″ w.c.). If it reads high, the
+  fix is a bigger/second return — <b>not</b> touching these trunks. Neither check changes the <b>3-ton + backup</b> plan.
+</div>
+
+<div class="callout green">
+  <b>✔ Bottom line:</b> Install a <b>3-ton cold-climate heat pump</b> for ~89% of your heating, and keep an
+  <b>electric backup of at least 10 kW</b> (your existing 20 kW furnace is more than enough) for the handful of
+  coldest hours each winter. <b>Your existing ductwork supports a 3-ton</b> as-is — it already moves more air today.
+  Choose <b>4-ton</b> only if you want to lean on the backup even less. Don't oversize to 5-ton.
+</div>
+
+<div class="foot">
+<b>How this was produced.</b> Built independently from 5,832 hourly Hydro-Québec readings (two winters, Nov 2024–Mar 2026),
+without relying on any earlier report or quote. Heating is electric resistance, so each hour's kWh equals the heat delivered.
+Design heat loss came from a temperature-vs-load regression (cross-checked three ways); heat-pump output uses a representative
+cold-climate capacity curve (confirm against the actual model's −25 °C rating). Assumptions: indoor 21 °C; 1 kWh = 3,412 BTU;
+non-heating base load ≈ 1 kW. Duct adequacy checked from measured plenum/trunk sizes (bare galvanized metal) at 400 CFM/ton
+against standard velocity limits. Full methodology, formulas and caveats are in <b>sizeof_heatpump_report_0630.md</b>.
+<div style="margin-top:8px">
+  <span class="pill">Design load ≈ 11 kW @ −25 °C</span>
+  <span class="pill">UA ≈ 0.22 kW/°C</span>
+  <span class="pill">3-ton ≈ 89% of heat</span>
+  <span class="pill">Backup ≥ 10 kW</span>
+  <span class="pill">Ducts OK for 3-ton</span>
+  <span class="pill">Confirm −25 °C NEEP rating</span>
+</div>
+</div>
+
+</div>
+</body>
+</html>
