@@ -1,0 +1,11 @@
+{
+  "name": "heatcheck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HeatCheck — browser-only heat pump sizing report from electricity data. Zero dependencies.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8080"
+  }
+}

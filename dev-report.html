@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HeatCheck — report dev harness</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="shell shell--report">
+  <header class="masthead">
+    <a class="wordmark" href="#">HeatCheck<span class="degree">°</span></a>
+    <span class="masthead-note">dev harness — reference fixture</span>
+  </header>
+  <main id="report" aria-live="polite"><p class="fine">Loading fixture…</p></main>
+</div>
+<script type="module">
+// Dev-only: serve the REPO ROOT (python -m http.server from D:\AI_Projects\general\heatpump)
+// and open /app/dev-report.html — the fixture CSVs load from ../hourly/.
+import { readFile, parseHqFile, mergeHourlyFiles } from './src/engine/parse.js';
+import { analyze } from './src/engine/analyze.js';
+import { renderReport } from './src/ui/reportView.js';
+
+const FILES = [
+  'hour_2024-05-23_to_2024-07-23.csv', 'hour_2024-07-24_to_2024-09-20.csv',
+  'hour_2024-09-21_to_2024-11-19.csv', 'hour_2024-11-20_to_2025-01-22.csv',
+  'hour_2025-01-23_to_2025-03-21.csv', 'hour_2025-03-22_to_2025-05-22.csv',
+  'hour_2025-05-23_to_2025-07-22.csv', 'hour_2025-07-23_to_2025-09-22.csv',
+  'hour_2025-09-23_to_2025-11-19.csv', 'hour_2025-11-20_to_2026-01-22.csv',
+  'hour_2026-01_2026-03-20.csv', 'hour_2026-03-21_to_2026-05-21.csv',
+];
+
+const mount = document.getElementById('report');
+try {
+  const files = await Promise.all(FILES.map(async (name) => {
+    const res = await fetch(`../hourly/${name}`);
+    if (!res.ok) throw new Error(`fetch ${name}: ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return parseHqFile(readFile(bytes, name).rows, name);
+  }));
+  const merged = mergeHourlyFiles(files, { zone: null });
+  const result = analyze({
+    kind: 'hourly', intervals: merged.intervals, mergeMeta: merged.meta, zone: null,
+    designTempC: -25, heatingType: 'electric_furnace', hasAC: true,
+    duct: { supplyWIn: 20, supplyHIn: 8, returnWIn: 20, returnHIn: 14 },
+  });
+  let tempUnit = 'C';
+  const rerender = () => renderReport(mount, {
+    result,
+    designTemp: { valueC: -25, sourceLabel: 'Gatineau, QC (seed approximation)', approx: true },
+    tempUnit,
+    onTempUnit: (u) => { tempUnit = u; rerender(); },
+  });
+  rerender();
+  if (location.hash === '#open') document.querySelectorAll('details').forEach((d) => { d.open = true; });
+} catch (e) {
+  mount.replaceChildren(Object.assign(document.createElement('p'), {
+    textContent: `Dev harness error: ${e.message} — serve the repo root, not app/.`,
+  }));
+}
+</script>
+</body>
+</html>
